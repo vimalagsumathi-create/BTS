@@ -1,0 +1,2227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BTS — Borahae 3D Cosmic Stage</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #120624;
+      --bg-abyss: #090214;
+      --surface: #2d1052;
+      --surface-glass: rgba(45, 16, 82, 0.56);
+      --surface-solid: #1e0a3a;
+      --border: rgba(192, 132, 252, 0.28);
+      --border-bright: rgba(232, 121, 249, 0.72);
+      --text: #f5efff;
+      --text-soft: #e2d4fa;
+      --muted: #b9a4e6;
+      --neon: #c084fc;
+      --neon-violet: #a855f7;
+      --neon-bright: #e879f9;
+      --neon-glow: rgba(168, 85, 247, 0.55);
+      --card-w: 268px;
+      --card-gap: 24px;
+      --radius-lg: 26px;
+      --radius-md: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-deep);
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient Nebula Background */
+    .cosmos-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 65% 48% at 50% 18%, rgba(168, 85, 247, 0.34), transparent 64%),
+        radial-gradient(ellipse 50% 42% at 14% 72%, rgba(126, 34, 206, 0.28), transparent 60%),
+        radial-gradient(ellipse 48% 40% at 88% 78%, rgba(217, 70, 239, 0.2), transparent 62%),
+        linear-gradient(165deg, var(--bg-abyss) 0%, var(--bg-deep) 44%, #190734 100%);
+    }
+
+    .nebula-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 0;
+      animation: drift 16s ease-in-out infinite alternate;
+    }
+    .nebula-orb.one {
+      width: 420px; height: 420px;
+      background: #7e22ce;
+      top: -120px; left: -100px;
+    }
+    .nebula-orb.two {
+      width: 360px; height: 360px;
+      background: #c026d3;
+      bottom: -80px; right: -80px;
+      animation-delay: -6s;
+    }
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(45px, 32px) scale(1.12); }
+    }
+
+    #starfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* App shell */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px clamp(16px, 4vw, 36px);
+      background: rgba(18, 6, 36, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(192, 132, 252, 0.3), rgba(45, 16, 82, 0.9));
+      border: 1px solid rgba(232, 121, 249, 0.5);
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.45);
+    }
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+    .brand-name {
+      font-family: "Outfit", sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.16em;
+      color: var(--text);
+    }
+    .brand-sub {
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--neon);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, .pill-btn {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      background: rgba(168, 85, 247, 0.16);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      backdrop-filter: blur(8px);
+    }
+    button:hover, .pill-btn:hover {
+      background: rgba(192, 132, 252, 0.28);
+      border-color: var(--neon-bright);
+      box-shadow: 0 0 18px rgba(192, 132, 252, 0.35);
+      transform: translateY(-1px);
+    }
+    button:active {
+      transform: translateY(0);
+    }
+    button.primary {
+      background: linear-gradient(135deg, #9333ea, #c026d3);
+      border-color: rgba(240, 171, 252, 0.65);
+      box-shadow: 0 4px 20px rgba(168, 85, 247, 0.42);
+    }
+    button.primary:hover {
+      background: linear-gradient(135deg, #a855f7, #d946ef);
+    }
+    button.active {
+      background: var(--neon);
+      color: #16052d;
+      border-color: #f5d0fe;
+      box-shadow: 0 0 18px rgba(216, 180, 254, 0.55);
+    }
+    button:focus-visible {
+      outline: 2px solid var(--neon-bright);
+      outline-offset: 2px;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    /* Hero / 3D Logo Stage */
+    .stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: clamp(28px, 5vw, 52px) 16px 12px;
+      text-align: center;
+    }
+
+    .stage-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      background: rgba(45, 16, 82, 0.65);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      margin-bottom: 24px;
+    }
+    .stage-badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--neon-bright);
+      box-shadow: 0 0 10px var(--neon-bright);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.75); }
+    }
+
+    /* 3D Emblem Container */
+    .logo-scene {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      display: grid;
+      place-items: center;
+      perspective: 1100px;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .orbit-ring {
+      position: absolute;
+      width: 258px;
+      height: 258px;
+      border-radius: 50%;
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      transform: rotateX(74deg) rotateZ(-14deg);
+      pointer-events: none;
+      box-shadow: 0 0 28px rgba(168, 85, 247, 0.28), inset 0 0 20px rgba(232, 121, 249, 0.16);
+      animation: ringSpin 18s linear infinite;
+    }
+    .orbit-ring::after {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f5d0fe;
+      box-shadow: 0 0 16px #e879f9, 0 0 28px #a855f7;
+    }
+    .orbit-ring.outer {
+      width: 292px;
+      height: 292px;
+      border-color: rgba(232, 121, 249, 0.18);
+      transform: rotateX(68deg) rotateY(16deg);
+      animation: ringSpin 26s linear infinite reverse;
+    }
+    @keyframes ringSpin {
+      from { transform: rotateX(72deg) rotateZ(0deg); }
+      to { transform: rotateX(72deg) rotateZ(360deg); }
+    }
+
+    .stage-glow {
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(217, 70, 239, 0.45), rgba(147, 51, 234, 0.2) 55%, transparent 75%);
+      filter: blur(22px);
+      pointer-events: none;
+    }
+
+    .logo-3d {
+      position: relative;
+      width: 172px;
+      height: 172px;
+      transform-style: preserve-3d;
+      cursor: grab;
+      will-change: transform;
+    }
+    .logo-3d.dragging {
+      cursor: grabbing;
+    }
+
+    .badge-slice {
+      position: absolute;
+      inset: 0;
+      border-radius: 34px;
+      background: linear-gradient(145deg, #4c1d95, #2e1065 55%, #581c87);
+      border: 1px solid rgba(192, 132, 252, 0.24);
+      pointer-events: none;
+    }
+
+    .badge-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 34px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border: 1.5px solid rgba(240, 171, 252, 0.65);
+      box-shadow:
+        0 0 38px rgba(168, 85, 247, 0.5),
+        inset 0 0 28px rgba(232, 121, 249, 0.28);
+    }
+
+    .badge-front {
+      transform: translateZ(12px);
+      background:
+        radial-gradient(circle at 30% 25%, rgba(232, 121, 249, 0.35), transparent 55%),
+        linear-gradient(145deg, #3b136b 0%, #1d0839 58%, #2e0f56 100%);
+    }
+
+    .badge-back {
+      transform: rotateY(180deg) translateZ(12px);
+      background:
+        radial-gradient(circle at 50% 45%, rgba(192, 132, 252, 0.32), transparent 60%),
+        linear-gradient(145deg, #1a0634 0%, #31105c 52%, #190530 100%);
+    }
+
+    .badge-specular {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.35), transparent 58%);
+      mix-blend-mode: overlay;
+      opacity: 0.7;
+      transition: opacity 0.2s ease;
+    }
+
+    #logoImg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .door-emblem {
+      width: 112px;
+      height: 112px;
+      display: grid;
+      place-items: center;
+      filter: drop-shadow(0 0 18px rgba(232, 121, 249, 0.85)) drop-shadow(0 0 6px rgba(255, 255, 255, 0.55));
+    }
+
+    .back-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .back-label span {
+      font-family: "Outfit", sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--neon-bright);
+    }
+
+    .logo-controls {
+      margin-top: 18px;
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(45, 16, 82, 0.58);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+    .logo-controls button {
+      padding: 6px 13px;
+      font-size: 0.76rem;
+      border-color: transparent;
+      background: transparent;
+    }
+    .logo-controls button.active {
+      background: linear-gradient(135deg, #c084fc, #e879f9);
+      color: #15042b;
+      border-color: transparent;
+    }
+
+    .stage-title {
+      font-family: "Outfit", sans-serif;
+      margin-top: 20px;
+      font-size: clamp(1.75rem, 4.4vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #f5efff 0%, #e9d5ff 40%, #f0abfc 75%, #c084fc 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 36px rgba(192, 132, 252, 0.3);
+    }
+
+    .stage-sub {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      max-width: 560px;
+      line-height: 1.5;
+    }
+
+    /* Carousel Section */
+    .carousel-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 0 40px;
+    }
+
+    .carousel-header {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto 10px;
+      padding: 0 clamp(16px, 4vw, 32px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-kicker {
+      font-family: "Outfit", sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--neon);
+    }
+    .active-indicator {
+      font-size: 0.84rem;
+      color: var(--text-soft);
+    }
+    .active-indicator strong {
+      color: #fff;
+    }
+
+    .carousel-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+    }
+
+    .carousel-viewport {
+      position: relative;
+      width: 100%;
+    }
+    .carousel-fade {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: clamp(24px, 7vw, 110px);
+      pointer-events: none;
+      z-index: 4;
+    }
+    .carousel-fade.left {
+      left: 0;
+      background: linear-gradient(to right, var(--bg-deep), transparent);
+    }
+    .carousel-fade.right {
+      right: 0;
+      background: linear-gradient(to left, var(--bg-deep), transparent);
+    }
+
+    .carousel-track {
+      display: flex;
+      align-items: center;
+      gap: var(--card-gap);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      padding: 26px calc(50% - var(--card-w) / 2) 34px;
+      scrollbar-width: none;
+      cursor: grab;
+      perspective: 1200px;
+    }
+    .carousel-track::-webkit-scrollbar {
+      display: none;
+    }
+    .carousel-track.dragging {
+      scroll-snap-type: none;
+      scroll-behavior: auto;
+      cursor: grabbing;
+    }
+
+    .member-card {
+      position: relative;
+      flex: 0 0 var(--card-w);
+      scroll-snap-align: center;
+      border-radius: var(--radius-lg);
+      background: var(--surface-glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      overflow: hidden;
+      cursor: pointer;
+      transform-origin: center center;
+      transition: border-color 0.28s ease, box-shadow 0.28s ease, filter 0.28s ease;
+      will-change: transform, opacity;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .member-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(155deg, rgba(240, 171, 252, 0.55), transparent 45%, rgba(168, 85, 247, 0.45));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+    }
+
+    .member-card.is-active {
+      border-color: var(--border-bright);
+      box-shadow:
+        0 20px 55px rgba(139, 92, 246, 0.42),
+        0 0 38px color-mix(in srgb, var(--accent, #c084fc) 48%, transparent);
+    }
+    .member-card.is-active::before {
+      opacity: 1;
+    }
+    .member-card:hover .card-cta {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card-media {
+      position: relative;
+      width: 100%;
+      height: 310px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 28%, color-mix(in srgb, var(--accent, #a855f7) 45%, transparent), transparent 68%),
+        linear-gradient(160deg, #3b136b, #140529);
+    }
+
+    .member-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      pointer-events: none;
+      transition: transform 0.4s ease;
+    }
+    .member-card.is-active .member-photo {
+      transform: scale(1.03);
+    }
+
+    .photo-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 20px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--accent, #c084fc) 36%, transparent), transparent 66%),
+        linear-gradient(160deg, rgba(59, 7, 100, 0.95), rgba(20, 5, 42, 0.98));
+    }
+    .monogram {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-family: "Outfit", sans-serif;
+      font-weight: 800;
+      font-size: 1.9rem;
+      letter-spacing: 0.04em;
+      color: #fff;
+      border: 1.5px solid rgba(240, 171, 252, 0.5);
+      background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent, #c084fc) 55%, #2d1052), #180631);
+      box-shadow: 0 0 32px color-mix(in srgb, var(--accent, #c084fc) 50%, transparent);
+    }
+    .placeholder-hint {
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    .media-gradient {
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 44%;
+      background: linear-gradient(to top, rgba(22, 6, 44, 0.98) 12%, rgba(22, 6, 44, 0.45) 60%, transparent);
+      pointer-events: none;
+    }
+
+    .card-index {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: "Outfit", sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      background: rgba(18, 6, 36, 0.68);
+      border: 1px solid rgba(216, 180, 254, 0.35);
+      color: var(--text-soft);
+      backdrop-filter: blur(8px);
+    }
+
+    .card-cta {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: rgba(192, 132, 252, 0.25);
+      border: 1px solid rgba(232, 121, 249, 0.55);
+      color: #fff;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: 0.22s ease;
+      backdrop-filter: blur(8px);
+    }
+    .member-card.is-active .card-cta {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .member-info {
+      padding: 14px 18px 18px;
+      position: relative;
+    }
+    .member-name-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .member-name {
+      font-family: "Outfit", sans-serif;
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #fff;
+    }
+    .member-albums-count {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--neon-bright);
+    }
+    .member-full {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .member-role {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .member-role::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent, var(--neon));
+      box-shadow: 0 0 8px var(--accent, var(--neon));
+    }
+
+    /* Quick Member Selector Bar */
+    .member-nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0 16px;
+      margin-top: 6px;
+    }
+    .nav-pill {
+      padding: 6px 13px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(45, 16, 82, 0.5);
+      border: 1px solid rgba(192, 132, 252, 0.24);
+      color: var(--muted);
+    }
+    .nav-pill.active {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.85), rgba(217, 70, 239, 0.85));
+      color: #fff;
+      border-color: rgba(245, 208, 254, 0.7);
+      box-shadow: 0 0 18px rgba(192, 132, 252, 0.45);
+    }
+
+    .keyboard-tip {
+      text-align: center;
+      font-size: 0.74rem;
+      color: rgba(185, 164, 230, 0.72);
+      margin-top: 14px;
+      padding: 0 16px;
+    }
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.68rem;
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      background: rgba(45, 16, 82, 0.6);
+      color: var(--text-soft);
+      margin: 0 2px;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 0.76rem;
+      color: rgba(185, 164, 230, 0.68);
+      border-top: 1px solid rgba(192, 132, 252, 0.14);
+    }
+
+    /* Modal / Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(7, 2, 16, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: linear-gradient(165deg, rgba(42, 14, 78, 0.96), rgba(19, 6, 39, 0.98));
+      border: 1px solid rgba(216, 180, 254, 0.5);
+      border-radius: 26px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65), 0 0 60px rgba(168, 85, 247, 0.3);
+      padding: clamp(20px, 4vw, 30px);
+      transform: translateY(18px) scale(0.97);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      scrollbar-width: thin;
+      scrollbar-color: var(--neon) transparent;
+    }
+    .modal-backdrop.open .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      z-index: 2;
+    }
+
+    .member-hero {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding-right: 40px;
+      margin-bottom: 18px;
+    }
+    .member-hero-photo {
+      width: 122px;
+      height: 122px;
+      border-radius: 22px;
+      overflow: hidden;
+      flex-shrink: 0;
+      position: relative;
+      border: 1.5px solid rgba(240, 171, 252, 0.55);
+      box-shadow: 0 0 30px rgba(168, 85, 247, 0.4);
+      background: #220b42;
+    }
+    .member-hero-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+    }
+    .member-hero-meta {
+      flex: 1;
+      min-width: 210px;
+    }
+    .modal-kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--neon-bright);
+    }
+    .modal-title {
+      font-family: "Outfit", sans-serif;
+      font-size: clamp(1.6rem, 3.6vw, 2.2rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+    .modal-title .full-name {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 6px;
+    }
+    .modal-role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 10px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: rgba(192, 132, 252, 0.18);
+      border: 1px solid rgba(216, 180, 254, 0.35);
+      color: var(--text);
+    }
+    .member-bio {
+      margin-top: 6px;
+      color: var(--text-soft);
+      font-size: 0.94rem;
+      line-height: 1.62;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 20px 0 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(192, 132, 252, 0.22);
+    }
+    .tab-btn {
+      padding: 7px 14px;
+      font-size: 0.82rem;
+      background: rgba(45, 16, 82, 0.5);
+      border-color: rgba(192, 132, 252, 0.24);
+      color: var(--muted);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #9333ea, #c026d3);
+      color: #fff;
+      border-color: rgba(240, 171, 252, 0.7);
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .release-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .release-card {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(24, 7, 48, 0.72);
+      border: 1px solid rgba(192, 132, 252, 0.25);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .release-card:hover {
+      border-color: var(--neon-bright);
+      transform: translateY(-2px);
+    }
+    .release-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .release-year {
+      font-family: "Outfit", sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--neon-bright);
+      letter-spacing: 0.06em;
+    }
+    .release-type {
+      font-size: 0.68rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(192, 132, 252, 0.16);
+      color: var(--muted);
+      border: 1px solid rgba(192, 132, 252, 0.25);
+    }
+    .release-title {
+      font-family: "Outfit", sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .release-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.45;
+    }
+
+    .era-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .era-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(24, 7, 48, 0.68);
+      border: 1px solid rgba(192, 132, 252, 0.22);
+    }
+    .era-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+      background: var(--neon-bright);
+      box-shadow: 0 0 12px var(--neon-bright);
+    }
+    .era-item strong {
+      color: #fff;
+      font-size: 0.92rem;
+    }
+    .era-item p {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 2px;
+      line-height: 1.45;
+    }
+
+    .modal-footer {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(192, 132, 252, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Photo Manager Modal */
+    .dropzone {
+      border: 2px dashed rgba(192, 132, 252, 0.5);
+      border-radius: var(--radius-md);
+      padding: 22px 16px;
+      text-align: center;
+      background: rgba(20, 6, 40, 0.58);
+      transition: border-color 0.2s ease, background 0.2s ease;
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+    .dropzone.dragover {
+      border-color: var(--neon-bright);
+      background: rgba(168, 85, 247, 0.2);
+    }
+    .dropzone strong {
+      display: block;
+      color: #fff;
+      font-size: 0.96rem;
+      margin-bottom: 4px;
+    }
+    .dropzone span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .slot-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 14px;
+      background: rgba(24, 7, 48, 0.72);
+      border: 1px solid rgba(192, 132, 252, 0.24);
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+    .slot-card:hover {
+      border-color: var(--neon-bright);
+      background: rgba(68, 22, 122, 0.55);
+    }
+    .slot-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-family: "Outfit", sans-serif;
+      font-weight: 700;
+      font-size: 0.78rem;
+      background: linear-gradient(135deg, #4c1d95, #1e0a3a);
+      border: 1px solid rgba(216, 180, 254, 0.35);
+    }
+    .slot-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .slot-info {
+      min-width: 0;
+    }
+    .slot-info strong {
+      display: block;
+      font-size: 0.82rem;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .slot-info span {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .slot-status {
+      color: #f0abfc !important;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 80;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(30, 10, 58, 0.94);
+      border: 1px solid var(--neon-bright);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 10px 34px rgba(168, 85, 247, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Mobile tweaks */
+    @media (max-width: 640px) {
+      :root {
+        --card-w: 236px;
+        --card-gap: 16px;
+      }
+      .logo-scene {
+        width: 210px;
+        height: 210px;
+      }
+      .logo-3d {
+        width: 150px;
+        height: 150px;
+      }
+      .orbit-ring { width: 224px; height: 224px; }
+      .orbit-ring.outer { width: 254px; height: 254px; }
+      .modal-backdrop {
+        align-items: flex-end;
+        padding: 0;
+      }
+      .modal {
+        border-radius: 26px 26px 0 0;
+        max-height: 88vh;
+        transform: translateY(40px);
+      }
+      .modal-backdrop.open .modal {
+        transform: translateY(0);
+      }
+      .card-media { height: 268px; }
+      .keyboard-tip { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .nebula-orb, .orbit-ring, .stage-badge .dot {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="cosmos-bg" aria-hidden="true"></div>
+  <div class="nebula-orb one" aria-hidden="true"></div>
+  <div class="nebula-orb two" aria-hidden="true"></div>
+  <canvas id="starfield" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M5 3.5L10.5 6.5V20.5L5 17.5V3.5Z" fill="#f5efff"/>
+            <path d="M19 3.5L13.5 6.5V20.5L19 17.5V3.5Z" fill="#e879f9"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">BTS</span>
+          <span class="brand-sub">Borahae 3D Stage</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="groupAlbumsBtn" type="button">
+          <span aria-hidden="true">✦</span> Group Albums
+        </button>
+        <button id="attachPhotosBtn" type="button" class="primary">
+          <span aria-hidden="true">＋</span> Attach Local Photos
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="stage" aria-label="BTS 3D Logo Stage">
+        <div class="stage-badge">
+          <span class="dot"></span>
+          <span>2018–2026 Cosmic Archive • I Purple You</span>
+        </div>
+
+        <div class="logo-scene" id="logoScene">
+          <div class="stage-glow" aria-hidden="true"></div>
+          <div class="orbit-ring outer" aria-hidden="true"></div>
+          <div class="orbit-ring" aria-hidden="true"></div>
+
+          <div class="logo-3d" id="logo3d" role="img" aria-label="Interactive 3D BTS logo badge. Drag or move cursor to rotate.">
+            <!-- Extruded edge slices injected by JS -->
+            <div class="badge-face badge-front" id="badgeFront">
+              <img id="logoImg" src="images (33).jpeg" alt="BTS Logo" style="display:none;" />
+              <div id="doorEmblem" class="door-emblem">
+                <svg viewBox="0 0 120 120" width="112" height="112" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="doorLeftGrad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#ffffff" />
+                      <stop offset="55%" stop-color="#e9d5ff" />
+                      <stop offset="100%" stop-color="#a855f7" />
+                    </linearGradient>
+                    <linearGradient id="doorRightGrad" x1="1" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#ffffff" />
+                      <stop offset="55%" stop-color="#f5d0fe" />
+                      <stop offset="100%" stop-color="#c026d3" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M22 14L53 31V99L22 108V14Z" fill="url(#doorLeftGrad)" />
+                  <path d="M98 14L67 31V99L98 108V14Z" fill="url(#doorRightGrad)" />
+                  <path d="M22 14L53 31V99L22 108V14Z" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.2" />
+                  <path d="M98 14L67 31V99L98 108V14Z" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.2" />
+                </svg>
+              </div>
+              <div class="badge-specular" id="badgeSpecular"></div>
+            </div>
+
+            <div class="badge-face badge-back" aria-hidden="true">
+              <div class="back-label">
+                <svg viewBox="0 0 120 120" width="76" height="76" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M26 28L53 16V104L26 88V28Z" fill="#e9d5ff" fill-opacity="0.92" />
+                  <path d="M94 28L67 16V104L94 88V28Z" fill="#f0abfc" fill-opacity="0.92" />
+                </svg>
+                <span>BORAHAE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="logo-controls" role="group" aria-label="3D logo display mode">
+          <button id="modeDoorBtn" type="button" class="active">3D Door Emblem</button>
+          <button id="modeImgBtn" type="button">Logo Image</button>
+          <button id="autoSpinBtn" type="button" class="active">Auto Spin</button>
+        </div>
+
+        <h1 class="stage-title">Bangtan Sonyeondan</h1>
+        <p class="stage-sub">Drag or tilt the 3D Borahae emblem above, glide through all 7 members below, and open any profile to explore solo works &amp; group eras.</p>
+      </section>
+
+      <section class="carousel-section" aria-label="BTS Members Carousel">
+        <div class="carousel-header">
+          <div>
+            <div class="section-kicker">The Seven Members</div>
+            <div class="active-indicator" id="activeIndicator">Centered: <strong>RM</strong> • Leader, Main Rapper</div>
+          </div>
+          <div class="carousel-controls">
+            <button id="prevBtn" class="icon-btn" type="button" aria-label="Previous member">←</button>
+            <button id="openActiveBtn" type="button">View Profile</button>
+            <button id="nextBtn" class="icon-btn" type="button" aria-label="Next member">→</button>
+          </div>
+        </div>
+
+        <div class="carousel-viewport">
+          <div class="carousel-fade left" aria-hidden="true"></div>
+          <div class="carousel-fade right" aria-hidden="true"></div>
+          <div class="carousel-track" id="carouselTrack" role="region" aria-label="Scrollable member cards"></div>
+        </div>
+
+        <div class="member-nav" id="memberNav" role="tablist" aria-label="Jump to member"></div>
+        <div class="keyboard-tip">
+          Tip: Use <span class="kbd">←</span> <span class="kbd">→</span> to browse, <span class="kbd">Enter</span> to open profile, <span class="kbd">Esc</span> to close.
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Borahae 3D • Single-file interactive fan stage — open locally and attach your photos anytime via <strong>Attach Local Photos</strong>.
+    </footer>
+  </div>
+
+  <!-- Member / Group Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <!-- Hidden inputs for bulk and per-slot photo selection -->
+  <input type="file" id="bulkPhotoInput" accept="image/*" multiple />
+  <input type="file" id="slotPhotoInput" accept="image/*" />
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const GROUP_ALBUMS = [
+      { title: "ARIRANG", year: "2026", type: "Group Album", note: "2026 group era highlight." },
+      { title: "PERMISSION TO DANCE ON STAGE - LIVE", year: "2025", type: "Live Album", note: "Concert live recording from the iconic stadium tour." },
+      { title: "Take Two", year: "2023", type: "Digital Single", note: "10th anniversary tribute song dedicated to ARMY." },
+      { title: "Proof", year: "2022", type: "Anthology", note: "Three-CD anthology reflecting on BTS's defining chapters." },
+      { title: "BE", year: "2020", type: "Studio Album", note: "Intimate, self-directed album created during global lockdown." },
+      { title: "Map of the Soul: 7", year: "2020", type: "Studio Album", note: "Seven-year retrospective celebrating all seven members." },
+      { title: "Love Yourself: Answer", year: "2018", type: "Compilation", note: "Culmination of the Love Yourself series and global message." }
+    ];
+
+    const MEMBERS = [
+      {
+        id: "rm",
+        num: "01",
+        name: "RM",
+        initials: "RM",
+        fullName: "Kim Namjoon",
+        role: "Leader • Main Rapper",
+        accent: "#a78bfa",
+        defaultFile: "48343c76b2658a344fa0c7bba86617fd.jpg",
+        img: "48343c76b2658a344fa0c7bba86617fd.jpg",
+        hasCustomPhoto: false,
+        imgLoaded: false,
+        bio: "Leader, songwriter, and producer of BTS known for poetic lyricism, introspective storytelling, and genre-blending solo artistry spanning hip-hop, indie, and alternative sounds.",
+        solo: [
+          { title: "RM", year: "2015", type: "Mixtape", note: "Raw early solo statement exploring identity and craft." },
+          { title: "mono.", year: "2018", type: "Playlist", note: "Reflective late-night lo-fi and alternative playlist." },
+          { title: "Indigo", year: "2022", type: "Studio Album", note: "An archive of his twenties with eclectic collaborations." },
+          { title: "Right Place, Wrong Person", year: "2024", type: "Studio Album", note: "Genre-defying alternative album about feeling out of place." }
+        ],
+        eras: [
+          { title: "Indigo Archive Era (2022)", text: "Intimate museum-inspired rollout blending music, visual art, and cross-genre collaborations." },
+          { title: "Right Place, Wrong Person (2024)", text: "Critically praised experimental phase showcasing bold production and cinematic visuals." },
+          { title: "BTS Group Return (2025–2026)", text: "Leading Bangtan into the live album and ARIRANG chapter." }
+        ]
+      },
+      {
+        id: "jin",
+        num: "02",
+        name: "Jin",
+        initials: "JN",
+        fullName: "Kim Seokjin",
+        role: "Vocalist • Visual",
+        accent: "#f0abfc",
+        defaultFile: "download.jpeg",
+        img: "download.jpeg",
+        hasCustomPhoto: false,
+        imgLoaded: false,
+        bio: "Celebrated for his clear, soaring tenor, heartfelt ballad performances, and radiant pop-rock solo eras that carry warmth and sincerity.",
+        solo: [
+          { title: "The Astronaut", year: "2022", type: "Single", note: "Emotional rock-pop farewell single co-written with Coldplay." },
+          { title: "Happy", year: "2024", type: "EP", note: "Uplifting band-driven solo mini album built around joy." },
+          { title: "Echo", year: "2025", type: "EP", note: "Follow-up mini album expanding his resonant pop-rock sound." }
+        ],
+        eras: [
+          { title: "The Astronaut (2022)", text: "A tender love letter to fans performed live before his hiatus." },
+          { title: "Happy Era (2024)", text: "Energetic live-band sound designed to spark pure happiness." },
+          { title: "Echo Era (2025)", text: "Refined vocal storytelling resonating alongside the 2025 group live release." }
+        ]
+      },
+      {
+        id: "suga",
+        num: "03",
+        name: "SUGA",
+        initials: "SG",
+        fullName: "Min Yoongi / Agust D",
+        role: "Lead Rapper • Producer",
+        accent: "#c084fc",
+        defaultFile: "download (1).jpeg",
+        img: "download (1).jpeg",
+        hasCustomPhoto: false,
+        imgLoaded: false,
+        bio: "Lead rapper, composer, and producer shaping both BTS's signature tracks and the fiercely honest Agust D solo trilogy.",
+        solo: [
+          { title: "Agust D", year: "2016", type: "Mixtape", note: "Unfiltered debut chapter introducing his fiery Agust D persona." },
+          { title: "D-2", year: "2020", type: "Mixtape", note: "Dynamic sequel blending Korean traditional sounds with hip-hop." },
+          { title: "D-DAY", year: "2023", type: "Studio Album", note: "Powerful conclusion to the Agust D trilogy and world tour." }
+        ],
+        eras: [
+          { title: "Agust D Origins (2016)", text: "Confronting ambition, struggle, and underground rap roots." },
+          { title: "D-2 Era (2020)", text: "Global acclaim for sharp commentary and bold genre crossovers." },
+          { title: "D-DAY Trilogy Finale (2023)", text: "Cathartic arena-ready album and solo tour closing the trilogy." }
+        ]
+      },
+      {
+        id: "jhope",
+        num: "04",
+        name: "j-hope",
+        initials: "JH",
+        fullName: "Jung Hoseok",
+        role: "Main Dancer • Rapper",
+        accent: "#d946ef",
+        defaultFile: "jhope.jpg",
+        img: "jhope.jpg",
+        hasCustomPhoto: false,
+        imgLoaded: false,
+        bio: "Electrifying main dancer, rapper, and creative director uniting hip-hop, funk, and global street dance culture across fearless solo releases.",
+        solo: [
+          { title: "Hope World", year: "2018", type: "Mixtape", note: "Vibrant, kaleidoscopic mixtape bursting with optimism and groove." },
+          { title: "Jack in the Box", year: "2022", type: "Studio Album", note: "Darker, old-school hip-hop pivot challenging expectations." },
+          { title: "HOPE ON THE STREET VOL. 1", year: "2024", type: "Special Album", note: "Funk and street-dance celebration honoring his roots as a dancer." }
+        ],
+        eras: [
+          { title: "Hope World (2018)", text: "Bright sonic diary introducing his unmistakable energy." },
+          { title: "Jack in the Box (2022)", text: "Bold artistic transformation marked by a historic festival headline stage." },
+          { title: "HOPE ON THE STREET (2024)", text: "Tribute to global street dancers and movement." }
+        ]
+      },
+      {
+        id: "jimin",
+        num: "05",
+        name: "Jimin",
+        initials: "JM",
+        fullName: "Park Jimin",
+        role: "Main Dancer • Lead Vocalist",
+        accent: "#e879f9",
+        defaultFile: "download (2).jpeg",
+        img: "download (2).jpeg",
+        hasCustomPhoto: false,
+        imgLoaded: false,
+        bio: "Expressive contemporary-trained dancer and lead vocalist admired for ethereal high notes, fluid stage presence, and atmospheric pop-R&B releases.",
+        solo: [
+          { title: "FACE", year: "2023", type: "EP", note: "Deeply personal mini album facing solitude and rediscovery." },
+          { title: "MUSE", year: "2024", type: "EP", note: "Luminous, romantic follow-up guided by inspiration and melody." }
+        ],
+        eras: [
+          { title: "FACE Era (2023)", text: "Sleek, vulnerable choreography and synth-pop introspection." },
+          { title: "MUSE Era (2024)", text: "Brighter, serenade-inspired soundscape showcasing effortless charm." },
+          { title: "Group Reunion Chapter (2025–2026)", text: "Bringing solo artistry back to the seven-member stage." }
+        ]
+      },
+      {
+        id: "v",
+        num: "06",
+        name: "V",
+        initials: "V",
+        fullName: "Kim Taehyung",
+        role: "Vocalist",
+        accent: "#8b5cf6",
+        defaultFile: "download (4).jpeg",
+        img: "download (4).jpeg",
+        hasCustomPhoto: false,
+        imgLoaded: false,
+        bio: "Rich baritone vocalist celebrated for vintage jazz, smooth soul, dreamy lo-fi R&B, and unmistakably cinematic visual direction.",
+        solo: [
+          { title: "Layover", year: "2023", type: "EP", note: "Laid-back, jazz-kissed R&B mini album with nostalgic visual flair." }
+        ],
+        eras: [
+          { title: "Layover Era (2023)", text: "Unrushed, soulful listening experience shot across warm film-like visuals." },
+          { title: "Map of the Soul & BE Highlights", text: "Signature deep vocals grounding BTS's iconic ballads and pop cuts." },
+          { title: "ARIRANG Horizon (2026)", text: "Stepping into BTS's new group era with timeless charisma." }
+        ]
+      },
+      {
+        id: "jk",
+        num: "07",
+        name: "Jung Kook",
+        initials: "JK",
+        fullName: "Jeon Jungkook",
+        role: "Main Vocalist • Center",
+        accent: "#d8b4fe",
+        defaultFile: "images (32).jpeg",
+        img: "images (32).jpeg",
+        hasCustomPhoto: false,
+        imgLoaded: false,
+        bio: "Main vocalist and center of BTS whose powerhouse vocals, precision choreography, and fearless pop-R&B versatility define his global solo era.",
+        solo: [
+          { title: "GOLDEN", year: "2023", type: "Studio Album", note: "Chart-dominating pop and R&B showcase of his golden moments." }
+        ],
+        eras: [
+          { title: "GOLDEN Era (2023)", text: "Blockbuster global pop run blending R&B grooves, garage beats, and arena vocals." },
+          { title: "Live Stage Centerpiece", text: "Relentless vocal stability anchoring BTS concerts from Love Yourself to Permission to Dance." },
+          { title: "2025–2026 Group Era", text: "Reuniting with all six brothers for the live release and ARIRANG." }
+        ]
+      }
+    ];
+
+    const LOGO_DEFAULT_FILE = "images (33).jpeg";
+
+    // State
+    let logoMode = "door"; // "door" or "img"
+    let logoLoaded = false;
+    let autoSpin = true;
+    let activeIndex = 0;
+    let currentModalType = null; // "member" | "group" | "photos"
+    let currentModalMember = 0;
+    let currentTab = "solo";
+    let pendingSlotId = null;
+
+    // DOM refs
+    const track = document.getElementById("carouselTrack");
+    const memberNav = document.getElementById("memberNav");
+    const activeIndicator = document.getElementById("activeIndicator");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalContent = document.getElementById("modalContent");
+    const logo3d = document.getElementById("logo3d");
+    const logoImg = document.getElementById("logoImg");
+    const doorEmblem = document.getElementById("doorEmblem");
+    const badgeSpecular = document.getElementById("badgeSpecular");
+    const modeDoorBtn = document.getElementById("modeDoorBtn");
+    const modeImgBtn = document.getElementById("modeImgBtn");
+    const autoSpinBtn = document.getElementById("autoSpinBtn");
+    const bulkPhotoInput = document.getElementById("bulkPhotoInput");
+    const slotPhotoInput = document.getElementById("slotPhotoInput");
+    const toastEl = document.getElementById("toast");
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    // --------------------------------------------------------
+    // 1. Starfield Canvas
+    // --------------------------------------------------------
+    (function initStarfield() {
+      const canvas = document.getElementById("starfield");
+      const ctx = canvas.getContext("2d");
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let width = 0, height = 0, stars = [], shooting = null;
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        const count = Math.min(130, Math.floor((width * height) / 11000));
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 1.5 + 0.35,
+          a: Math.random() * 0.7 + 0.2,
+          speed: Math.random() * 0.008 + 0.002,
+          phase: Math.random() * Math.PI * 2,
+          hue: Math.random() > 0.7 ? "232, 121, 249" : Math.random() > 0.4 ? "216, 180, 254" : "245, 239, 255"
+        }));
+      }
+
+      function spawnShootingStar() {
+        shooting = {
+          x: Math.random() * width * 0.7,
+          y: Math.random() * height * 0.35,
+          vx: 8 + Math.random() * 4,
+          vy: 3.2 + Math.random() * 2,
+          life: 1
+        };
+      }
+
+      function draw(t) {
+        ctx.clearRect(0, 0, width, height);
+        for (const s of stars) {
+          const twinkle = reduceMotion ? s.a : s.a * (0.6 + 0.4 * Math.sin(t * s.speed + s.phase));
+          ctx.fillStyle = `rgba(${s.hue}, ${twinkle.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (!reduceMotion) {
+          if (!shooting && Math.random() < 0.0022) spawnShootingStar();
+          if (shooting) {
+            const grad = ctx.createLinearGradient(
+              shooting.x, shooting.y,
+              shooting.x - shooting.vx * 11, shooting.y - shooting.vy * 11
+            );
+            grad.addColorStop(0, `rgba(245, 208, 254, ${shooting.life})`);
+            grad.addColorStop(1, "rgba(168, 85, 247, 0)");
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(shooting.x, shooting.y);
+            ctx.lineTo(shooting.x - shooting.vx * 11, shooting.y - shooting.vy * 11);
+            ctx.stroke();
+            shooting.x += shooting.vx;
+            shooting.y += shooting.vy;
+            shooting.life -= 0.02;
+            if (shooting.life <= 0) shooting = null;
+          }
+        }
+        if (!reduceMotion) requestAnimationFrame(draw);
+      }
+
+      resize();
+      window.addEventListener("resize", resize);
+      requestAnimationFrame(draw);
+    })();
+
+    // --------------------------------------------------------
+    // 2. Interactive 3D Extruded BTS Badge
+    // --------------------------------------------------------
+    (function init3DLogo() {
+      // Build extruded metallic/purple edge thickness slices
+      const sliceFrag = document.createDocumentFragment();
+      for (let z = -11; z <= 11; z += 2.2) {
+        if (Math.abs(z) > 10.5) continue;
+        const slice = document.createElement("div");
+        slice.className = "badge-slice";
+        slice.style.transform = `translateZ(${z}px)`;
+        sliceFrag.appendChild(slice);
+      }
+      logo3d.insertBefore(sliceFrag, logo3d.firstChild);
+
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduceMotion) {
+        autoSpin = false;
+        autoSpinBtn.classList.remove("active");
+      }
+
+      let rotX = -8, rotY = -16;
+      let targetX = -8, targetY = -16;
+      let isDragging = false;
+      let lastX = 0, lastY = 0;
+      let userMovedPointer = false;
+      let hoverTimeout = null;
+
+      logoImg.addEventListener("load", () => {
+        logoLoaded = true;
+        setLogoMode("img", true);
+      });
+      logoImg.addEventListener("error", () => {
+        logoLoaded = false;
+        if (logoMode === "img") setLogoMode("door", true);
+      });
+
+      function onPointerDown(e) {
+        isDragging = true;
+        autoSpin = false;
+        autoSpinBtn.classList.remove("active");
+        logo3d.classList.add("dragging");
+        lastX = e.clientX;
+        lastY = e.clientY;
+        logo3d.setPointerCapture(e.pointerId);
+      }
+      function onPointerMove(e) {
+        if (isDragging) {
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          targetY += dx * 0.65;
+          targetX = Math.max(-58, Math.min(58, targetX - dy * 0.55));
+        }
+      }
+      function onPointerUp(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        logo3d.classList.remove("dragging");
+        try { logo3d.releasePointerCapture(e.pointerId); } catch {}
+      }
+
+      logo3d.addEventListener("pointerdown", onPointerDown);
+      logo3d.addEventListener("pointermove", onPointerMove);
+      logo3d.addEventListener("pointerup", onPointerUp);
+      logo3d.addEventListener("pointercancel", onPointerUp);
+
+      // Gentle cursor tilt when hovering page (when not dragging)
+      document.addEventListener("mousemove", (e) => {
+        if (isDragging || autoSpin) return;
+        if (modalBackdrop.classList.contains("open")) return;
+        userMovedPointer = true;
+        const nx = e.clientX / window.innerWidth - 0.5;
+        const ny = e.clientY / window.innerHeight - 0.5;
+        targetY = nx * 46;
+        targetX = ny * -34;
+        clearTimeout(hoverTimeout);
+        hoverTimeout = setTimeout(() => { userMovedPointer = false; }, 4000);
+      });
+
+      function animateLogo() {
+        if (autoSpin && !isDragging) {
+          targetY += 0.42;
+          targetX = Math.sin(performance.now() * 0.0011) * 10;
+        }
+        rotX += (targetX - rotX) * 0.1;
+        rotY += (targetY - rotY) * 0.1;
+        logo3d.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+
+        const sx = 50 + Math.sin((rotY * Math.PI) / 180) * 42;
+        const sy = 50 - Math.sin((rotX * Math.PI) / 180) * 42;
+        badgeSpecular.style.background = `radial-gradient(circle at ${sx}% ${sy}%, rgba(255,255,255,0.42), transparent 56%)`;
+        requestAnimationFrame(animateLogo);
+      }
+      requestAnimationFrame(animateLogo);
+    })();
+
+    function setLogoMode(mode, silent = false) {
+      logoMode = mode;
+      const showImg = mode === "img" && logoLoaded;
+      logoImg.style.display = showImg ? "block" : "none";
+      doorEmblem.style.display = showImg ? "none" : "grid";
+      modeDoorBtn.classList.toggle("active", !showImg);
+      modeImgBtn.classList.toggle("active", showImg);
+      if (mode === "img" && !logoLoaded && !silent) {
+        showToast("No logo image loaded yet — click Attach Local Photos to add it.");
+      }
+    }
+
+    modeDoorBtn.addEventListener("click", () => setLogoMode("door"));
+    modeImgBtn.addEventListener("click", () => {
+      if (!logoLoaded) {
+        pendingSlotId = "logo";
+        slotPhotoInput.click();
+        return;
+      }
+      setLogoMode("img");
+    });
+    autoSpinBtn.addEventListener("click", () => {
+      autoSpin = !autoSpin;
+      autoSpinBtn.classList.toggle("active", autoSpin);
+    });
+
+    // --------------------------------------------------------
+    // 3. Horizontal Carousel + Active Scaling + Drag Scroll
+    // --------------------------------------------------------
+    function renderMemberNav() {
+      memberNav.innerHTML = "";
+      MEMBERS.forEach((m, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nav-pill" + (i === activeIndex ? " active" : "");
+        btn.textContent = m.name;
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", i === activeIndex ? "true" : "false");
+        btn.addEventListener("click", () => scrollToMember(i));
+        memberNav.appendChild(btn);
+      });
+    }
+
+    function renderCarousel() {
+      track.innerHTML = "";
+      MEMBERS.forEach((m, idx) => {
+        const card = document.createElement("article");
+        card.className = "member-card";
+        card.style.setProperty("--accent", m.accent);
+        card.dataset.index = idx;
+        card.innerHTML = `
+          <div class="card-media">
+            <img class="member-photo" src="${m.img}" alt="${m.name} (${m.fullName})" draggable="false" />
+            <div class="photo-placeholder">
+              <div class="monogram">${m.initials}</div>
+              <div class="placeholder-hint">Attach ${m.name}'s photo</div>
+            </div>
+            <div class="media-gradient"></div>
+            <span class="card-index">${m.num} / 07</span>
+            <span class="card-cta">Profile ↗</span>
+          </div>
+          <div class="member-info">
+            <div class="member-name-row">
+              <div class="member-name">${m.name}</div>
+              <div class="member-albums-count">${m.solo.length} Solo</div>
+            </div>
+            <div class="member-full">${m.fullName}</div>
+            <div class="member-role">${m.role}</div>
+          </div>
+        `;
+
+        const img = card.querySelector(".member-photo");
+        const placeholder = card.querySelector(".photo-placeholder");
+        if (m.hasCustomPhoto && m.imgLoaded) {
+          placeholder.style.display = "none";
+          img.style.display = "block";
+        } else {
+          img.style.display = "none";
+          placeholder.style.display = "flex";
+        }
+
+        img.addEventListener("load", () => {
+          m.imgLoaded = true;
+          img.style.display = "block";
+          placeholder.style.display = "none";
+        });
+        img.addEventListener("error", () => {
+          m.imgLoaded = false;
+          img.style.display = "none";
+          placeholder.style.display = "flex";
+        });
+
+        card.addEventListener("click", () => {
+          if (didDrag) return;
+          if (idx !== activeIndex) {
+            scrollToMember(idx);
+          }
+          openMemberModal(idx);
+        });
+
+        track.appendChild(card);
+      });
+
+      renderMemberNav();
+      updateCarouselVisuals();
+    }
+
+    function updateCarouselVisuals() {
+      const cards = Array.from(track.children);
+      if (!cards.length) return;
+      const trackRect = track.getBoundingClientRect();
+      const center = trackRect.left + trackRect.width / 2;
+
+      let closestIdx = 0;
+      let minDist = Infinity;
+
+      cards.forEach((card, i) => {
+        const rect = card.getBoundingClientRect();
+        const cardCenter = rect.left + rect.width / 2;
+        const dist = cardCenter - center;
+        const absDist = Math.abs(dist);
+        const norm = Math.min(1, absDist / (rect.width * 1.45));
+
+        const scale = 1.07 - norm * 0.17;
+        const opacity = 1 - norm * 0.34;
+        const rotateY = Math.max(-18, Math.min(18, (dist / rect.width) * -8));
+        const translateY = norm * 10;
+
+        card.style.transform = `translateY(${translateY.toFixed(1)}px) scale(${scale.toFixed(3)}) rotateY(${rotateY.toFixed(1)}deg)`;
+        card.style.opacity = opacity.toFixed(3);
+        card.style.zIndex = String(Math.round((1 - norm) * 10));
+
+        if (absDist < minDist) {
+          minDist = absDist;
+          closestIdx = i;
+        }
+      });
+
+      if (closestIdx !== activeIndex || !cards[closestIdx].classList.contains("is-active")) {
+        activeIndex = closestIdx;
+        cards.forEach((c, i) => c.classList.toggle("is-active", i === activeIndex));
+        const m = MEMBERS[activeIndex];
+        activeIndicator.innerHTML = `Centered: <strong>${m.name}</strong> • ${m.role.replace(" • ", ", ")}`;
+        Array.from(memberNav.children).forEach((b, i) => {
+          const isAct = i === activeIndex;
+          b.classList.toggle("active", isAct);
+          b.setAttribute("aria-selected", isAct ? "true" : "false");
+        });
+      }
+    }
+
+    function scrollToMember(idx, instant = false) {
+      const clamped = (idx + MEMBERS.length) % MEMBERS.length;
+      const card = track.children[clamped];
+      if (!card) return;
+      const targetLeft = card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2;
+      track.scrollTo({ left: targetLeft, behavior: instant ? "auto" : "smooth" });
+    }
+
+    let rafPending = false;
+    track.addEventListener("scroll", () => {
+      if (rafPending) return;
+      rafPending = true;
+      requestAnimationFrame(() => {
+        updateCarouselVisuals();
+        rafPending = false;
+      });
+    }, { passive: true });
+    window.addEventListener("resize", () => updateCarouselVisuals());
+
+    // Pointer drag scrolling on carousel track
+    let trackDragging = false;
+    let dragStartX = 0;
+    let dragStartScroll = 0;
+    let didDrag = false;
+
+    track.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "touch") return; // native smooth touch swipe
+      trackDragging = true;
+      didDrag = false;
+      dragStartX = e.clientX;
+      dragStartScroll = track.scrollLeft;
+      track.classList.add("dragging");
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!trackDragging) return;
+      const dx = e.clientX - dragStartX;
+      if (Math.abs(dx) > 6) didDrag = true;
+      track.scrollLeft = dragStartScroll - dx;
+    });
+    window.addEventListener("pointerup", () => {
+      if (!trackDragging) return;
+      trackDragging = false;
+      track.classList.remove("dragging");
+      if (didDrag) {
+        setTimeout(() => { didDrag = false; }, 60);
+      }
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => scrollToMember(activeIndex - 1));
+    document.getElementById("nextBtn").addEventListener("click", () => scrollToMember(activeIndex + 1));
+    document.getElementById("openActiveBtn").addEventListener("click", () => openMemberModal(activeIndex));
+
+    // --------------------------------------------------------
+    // 4. Member Detail Drawer / Modal + Group Albums + Photos
+    // --------------------------------------------------------
+    function openBackdrop() {
+      modalBackdrop.classList.add("open");
+      modalBackdrop.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+      modalBackdrop.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+      currentModalType = null;
+    }
+
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    function openMemberModal(idx, tab = "solo") {
+      currentModalType = "member";
+      currentModalMember = (idx + MEMBERS.length) % MEMBERS.length;
+      currentTab = tab;
+      const m = MEMBERS[currentModalMember];
+
+      const photoMarkup = m.imgLoaded
+        ? `<img src="${m.img}" alt="${m.name}" />`
+        : `<div class="monogram" style="width:100%;height:100%;border-radius:0;border:none;font-size:2.2rem;">${m.initials}</div>`;
+
+      modalContent.innerHTML = `
+        <button class="modal-close" type="button" aria-label="Close modal" onclick="closeModal()">✕</button>
+        <div class="member-hero">
+          <div class="member-hero-photo" style="--accent:${m.accent};">${photoMarkup}</div>
+          <div class="member-hero-meta">
+            <div class="modal-kicker">Member ${m.num} of 07</div>
+            <h2 class="modal-title">${m.name}<span class="full-name">${m.fullName}</span></h2>
+            <div class="modal-role-pill">${m.role}</div>
+          </div>
+        </div>
+        <p class="member-bio">${m.bio}</p>
+
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab-btn ${tab === "solo" ? "active" : ""}" data-tab="solo">Solo Works (${m.solo.length})</button>
+          <button type="button" class="tab-btn ${tab === "eras" ? "active" : ""}" data-tab="eras">Notable Eras</button>
+          <button type="button" class="tab-btn ${tab === "group" ? "active" : ""}" data-tab="group">Group Albums (${GROUP_ALBUMS.length})</button>
+        </div>
+
+        <div class="tab-panel ${tab === "solo" ? "active" : ""}" data-panel="solo">
+          <div class="release-grid">
+            ${m.solo.map(r => `
+              <div class="release-card">
+                <div class="release-top">
+                  <span class="release-year">${r.year}</span>
+                  <span class="release-type">${r.type}</span>
+                </div>
+                <div class="release-title">${r.title}</div>
+                <div class="release-note">${r.note}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="tab-panel ${tab === "eras" ? "active" : ""}" data-panel="eras">
+          <div class="era-list">
+            ${m.eras.map(e => `
+              <div class="era-item">
+                <span class="era-dot" style="background:${m.accent};box-shadow:0 0 12px ${m.accent};"></span>
+                <div>
+                  <strong>${e.title}</strong>
+                  <p>${e.text}</p>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="tab-panel ${tab === "group" ? "active" : ""}" data-panel="group">
+          <div class="release-grid">
+            ${GROUP_ALBUMS.map(r => `
+              <div class="release-card">
+                <div class="release-top">
+                  <span class="release-year">${r.year}</span>
+                  <span class="release-type">${r.type}</span>
+                </div>
+                <div class="release-title">${r.title}</div>
+                <div class="release-note">${r.note}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="modalPhotoBtn">Change ${m.name}'s Photo</button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="modalPrevBtn">← ${MEMBERS[(currentModalMember - 1 + MEMBERS.length) % MEMBERS.length].name}</button>
+            <button type="button" id="modalNextBtn" class="primary">${MEMBERS[(currentModalMember + 1) % MEMBERS.length].name} →</button>
+          </div>
+        </div>
+      `;
+
+      modalContent.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentTab = btn.dataset.tab;
+          modalContent.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+          modalContent.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.dataset.panel === currentTab));
+        });
+      });
+
+      document.getElementById("modalPhotoBtn").addEventListener("click", () => {
+        pendingSlotId = m.id;
+        slotPhotoInput.click();
+      });
+      document.getElementById("modalPrevBtn").addEventListener("click", () => {
+        const prev = (currentModalMember - 1 + MEMBERS.length) % MEMBERS.length;
+        scrollToMember(prev);
+        openMemberModal(prev, currentTab);
+      });
+      document.getElementById("modalNextBtn").addEventListener("click", () => {
+        const next = (currentModalMember + 1) % MEMBERS.length;
+        scrollToMember(next);
+        openMemberModal(next, currentTab);
+      });
+
+      openBackdrop();
+    }
+
+    function openGroupAlbumsModal() {
+      currentModalType = "group";
+      modalContent.innerHTML = `
+        <button class="modal-close" type="button" aria-label="Close modal" onclick="closeModal()">✕</button>
+        <div class="modal-kicker">BTS Discography • 2018–2026 Highlights</div>
+        <h2 class="modal-title" style="margin-bottom:8px;">Group Albums &amp; Eras</h2>
+        <p class="member-bio" style="margin-bottom:20px;">Signature full-group chapters spanning from Love Yourself: Answer through the 2025 live album and 2026 ARIRANG era.</p>
+        <div class="release-grid">
+          ${GROUP_ALBUMS.map(r => `
+            <div class="release-card">
+              <div class="release-top">
+                <span class="release-year">${r.year}</span>
+                <span class="release-type">${r.type}</span>
+              </div>
+              <div class="release-title">${r.title}</div>
+              <div class="release-note">${r.note}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      openBackdrop();
+    }
+
+    function openPhotoManager() {
+      currentModalType = "photos";
+      const slots = [
+        { id: "logo", label: "BTS Logo", file: LOGO_DEFAULT_FILE, img: logoImg.src, loaded: logoLoaded, initials: "BTS" },
+        ...MEMBERS.map(m => ({ id: m.id, label: m.name, file: m.defaultFile, img: m.img, loaded: m.imgLoaded, initials: m.initials }))
+      ];
+
+      modalContent.innerHTML = `
+        <button class="modal-close" type="button" aria-label="Close modal" onclick="closeModal()">✕</button>
+        <div class="modal-kicker">Local Asset Helper</div>
+        <h2 class="modal-title" style="margin-bottom:6px;">Attach Local Photos</h2>
+        <p class="member-bio" style="margin-bottom:16px;">Drop all your BTS photos here to auto-match by filename, or click any individual slot below to pick a specific image.</p>
+
+        <div class="dropzone" id="photoDropzone">
+          <strong>Drop image files here or click to browse</strong>
+          <span>Auto-matches logo, RM, Jin, SUGA, j-hope, Jimin, V, Jung Kook &amp; original filenames</span>
+        </div>
+
+        <div class="slot-grid">
+          ${slots.map(s => `
+            <div class="slot-card" data-slot="${s.id}">
+              <div class="slot-thumb">${s.loaded ? `<img src="${s.img}" alt="${s.label}" />` : s.initials}</div>
+              <div class="slot-info">
+                <strong>${s.label}</strong>
+                <span class="${s.loaded ? "slot-status" : ""}">${s.loaded ? "Loaded ✓" : s.file}</span>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+      const dropzone = document.getElementById("photoDropzone");
+      dropzone.addEventListener("click", () => bulkPhotoInput.click());
+      dropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropzone.classList.add("dragover");
+      });
+      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+        handleBulkFiles(Array.from(e.dataTransfer.files));
+      });
+
+      modalContent.querySelectorAll(".slot-card").forEach(card => {
+        card.addEventListener("click", () => {
+          pendingSlotId = card.dataset.slot;
+          slotPhotoInput.click();
+        });
+      });
+
+      openBackdrop();
+    }
+
+    function applyImageToSlot(slotId, url) {
+      if (slotId === "logo") {
+        logoImg.src = url;
+        logoLoaded = true;
+        setLogoMode("img", true);
+        showToast("BTS logo image attached!");
+      } else {
+        const m = MEMBERS.find(item => item.id === slotId);
+        if (m) {
+          m.img = url;
+          m.hasCustomPhoto = true;
+          m.imgLoaded = true;
+          renderCarousel();
+          showToast(`${m.name}'s photo attached!`);
+        }
+      }
+      if (currentModalType === "photos") openPhotoManager();
+      if (currentModalType === "member") openMemberModal(currentModalMember, currentTab);
+    }
+
+    function matchFilenameToSlot(filename) {
+      const f = filename.toLowerCase();
+      // Exact original batch filenames first
+      if (f.includes("images (33)") || f.includes("logo") || f.includes("emblem") || f.includes("bts_logo")) return "logo";
+      if (f.includes("images (32)") || f.includes("jungkook") || f.includes("jung kook") || /(^|[\s_-])jk([\s._-]|$)/.test(f)) return "jk";
+      if (f.includes("download (4)") || f.includes("taehyung") || /(^|[\s_-])v([\s._-]|$)/.test(f)) return "v";
+      if (f.includes("download (2)") || f.includes("jimin")) return "jimin";
+      if (f.includes("download (1)") || f.includes("suga") || f.includes("yoongi") || f.includes("agust")) return "suga";
+      if (f === "download.jpeg" || f === "download.jpg" || f.includes("seokjin") || /(^|[\s_-])jin([\s._-]|$)/.test(f)) return "jin";
+      if (f.includes("48343") || f.includes("namjoon") || /(^|[\s_-])rm([\s._-]|$)/.test(f)) return "rm";
+      if (f.includes("hope") || f.includes("hoseok") || f.includes("hobi")) return "jhope";
+      return null;
+    }
+
+    function handleBulkFiles(files) {
+      const imageFiles = files.filter(f => f.type.startsWith("image/"));
+      if (!imageFiles.length) return;
+      let matched = 0;
+      const unmatched = [];
+
+      imageFiles.forEach(file => {
+        const slot = matchFilenameToSlot(file.name);
+        const url = URL.createObjectURL(file);
+        if (slot) {
+          if (slot === "logo") {
+            logoImg.src = url;
+            logoLoaded = true;
+            setLogoMode("img", true);
+          } else {
+            const m = MEMBERS.find(item => item.id === slot);
+            if (m) {
+              m.img = url;
+              m.hasCustomPhoto = true;
+              m.imgLoaded = true;
+            }
+          }
+          matched++;
+        } else {
+          unmatched.push(file.name);
+        }
+      });
+
+      renderCarousel();
+      if (currentModalType === "photos") openPhotoManager();
+      if (unmatched.length) {
+        showToast(`Matched ${matched} photo(s). Click a slot to assign: ${unmatched[0]}`);
+      } else {
+        showToast(`Attached ${matched} photo(s) successfully!`);
+      }
+    }
+
+    bulkPhotoInput.addEventListener("change", (e) => {
+      handleBulkFiles(Array.from(e.target.files));
+      e.target.value = "";
+    });
+    slotPhotoInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (file && pendingSlotId) {
+        applyImageToSlot(pendingSlotId, URL.createObjectURL(file));
+      }
+      pendingSlotId = null;
+      e.target.value = "";
+    });
+
+    document.getElementById("groupAlbumsBtn").addEventListener("click", openGroupAlbumsModal);
+    document.getElementById("attachPhotosBtn").addEventListener("click", openPhotoManager);
+
+    // Keyboard shortcuts
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modalBackdrop.classList.contains("open")) {
+        closeModal();
+        return;
+      }
+      if (modalBackdrop.classList.contains("open")) {
+        if (currentModalType === "member") {
+          if (e.key === "ArrowLeft") {
+            const prev = (currentModalMember - 1 + MEMBERS.length) % MEMBERS.length;
+            scrollToMember(prev);
+            openMemberModal(prev, currentTab);
+          } else if (e.key === "ArrowRight") {
+            const next = (currentModalMember + 1) % MEMBERS.length;
+            scrollToMember(next);
+            openMemberModal(next, currentTab);
+          }
+        }
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        scrollToMember(activeIndex - 1);
+      } else if (e.key === "ArrowRight") {
+        scrollToMember(activeIndex + 1);
+      } else if (e.key === "Enter" && document.activeElement === document.body) {
+        openMemberModal(activeIndex);
+      }
+    });
+
+    // Init
+    renderCarousel();
+    requestAnimationFrame(() => scrollToMember(0, true));
+  </script>
+</body>
+</html>
